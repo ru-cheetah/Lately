@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // User authentication
+    match /users/{userId} {
+      allow read, write: if request.auth.uid == userId;
+      
+      // Eras sub-collection (private, per-user)
+      match /eras/{eraId} {
+        allow read, write: if request.auth.uid == userId;
+        
+        // Moments within each era (private, per-user, per-era)
+        match /moments/{momentId} {
+          allow read, write: if request.auth.uid == userId;
+        }
+      }
+    }
+    
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
